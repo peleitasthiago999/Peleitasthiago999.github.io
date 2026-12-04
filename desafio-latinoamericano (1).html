@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b4a">
+<title>Desafío Latinoamericano | Quiz</title>
+<style>
+:root{--navy:#142b4a;--blue:#245b91;--sky:#eaf3fb;--paper:#fff;--ink:#17283d;--muted:#65758a;--gold:#f3b83f;--green:#198754;--red:#c83d50;--line:#dce6f0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf3fb,#f7f9fc 55%,#e8f1f8);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer}#app{max-width:960px;margin:auto;padding:24px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#245b91,#142b4a);display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 6px 16px #173c6330}.brand h1{font-size:17px;line-height:1.1;margin:0;color:var(--navy);letter-spacing:.3px}.brand small{color:var(--muted);font-weight:600}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px;font-weight:700}
+main{background:var(--paper);border:1px solid #e1eaf2;border-radius:22px;box-shadow:0 16px 45px #23466612;overflow:hidden}
+.hero{padding:34px clamp(20px,5vw,48px);background:linear-gradient(120deg,#142b4a,#245b91);color:white;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:240px;height:240px;border:35px solid #ffffff12;border-radius:50%;right:-65px;top:-110px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;color:#b9d9f5}.hero h2{font-size:clamp(26px,5vw,42px);line-height:1.08;margin:10px 0}.hero p{max-width:580px;color:#d8e8f7;margin:0;line-height:1.6;font-size:14px}
+.content{padding:clamp(20px,4vw,38px)}.section-title{font-size:15px;margin:0 0 13px;color:var(--navy)}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}.cat{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:14px 10px;text-align:left;color:var(--ink);transition:.16s;min-height:86px}.cat b{display:block;font-size:13px;margin-bottom:5px}.cat span{font-size:11px;color:var(--muted)}.cat.selected{border-color:#2d70ad;background:#eff7ff;box-shadow:0 0 0 3px #2d70ad17}.cat .emoji{font-size:20px;display:block;margin-bottom:5px}
+.primary{border:0;border-radius:12px;background:linear-gradient(135deg,#286ba8,#174675);color:white;font-weight:800;padding:14px 22px;box-shadow:0 7px 16px #1b57872b;transition:.15s}.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}.secondary{border:1px solid var(--line);border-radius:12px;background:white;color:var(--navy);font-weight:750;padding:12px 18px}
+.startrow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.note{font-size:12px;color:var(--muted)}
+#quiz{display:none}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.stat{background:#f4f8fc;border:1px solid #e6eef6;border-radius:12px;padding:11px 14px}.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}.stat strong{display:block;color:var(--navy);font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.progressline{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:700;margin:0 1px 8px}.track{height:9px;background:#e9eff5;border-radius:20px;overflow:hidden;margin-bottom:25px}.fill{height:100%;width:0;background:linear-gradient(90deg,#2a8dc5,#38b89a);border-radius:20px;transition:width .3s}
+.qmeta{display:flex;align-items:center;gap:8px;margin-bottom:12px}.tag{background:#eaf4fd;color:#245b91;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800}.qnumber{color:var(--muted);font-size:12px;font-weight:700}
+.question{font-size:clamp(20px,3.5vw,28px);line-height:1.25;color:var(--navy);margin:0 0 22px;max-width:780px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}.answer{display:flex;align-items:center;text-align:left;gap:12px;min-height:65px;padding:13px 15px;border:1.5px solid var(--line);border-radius:13px;background:white;color:var(--ink);font-weight:650;font-size:14px;line-height:1.35;transition:.15s}.answer:hover:not(:disabled){border-color:#6ba2d0;background:#f7fbff}.letter{width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:#edf3f8;color:#365a7a;display:grid;place-items:center;font-size:12px;font-weight:900}.answer.correct{border-color:#35a879;background:#edfaf4}.answer.correct .letter{background:#198754;color:white}.answer.wrong{border-color:#dc6674;background:#fff2f3}.answer.wrong .letter{background:#c83d50;color:white}.answer:disabled{cursor:default}
+.feedback{display:none;margin-top:18px;padding:15px 17px;border-radius:13px;border:1px solid var(--line);line-height:1.5}.feedback.good{display:block;background:#effaf4;border-color:#c6ead6}.feedback.bad{display:block;background:#fff4f4;border-color:#f1cdd1}.feedback strong{display:block;margin-bottom:4px}.feedback p{margin:0;color:#40556a;font-size:13px}.nextrow{display:flex;justify-content:flex-end;margin-top:16px}
+#result{display:none;text-align:center;padding:38px 24px}.medal{font-size:58px;margin-bottom:7px}.result-kicker{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:900}.result-score{font-size:clamp(40px,8vw,66px);font-weight:950;color:var(--navy);line-height:1.05;margin:8px 0}.result-title{font-size:25px;color:var(--navy);margin:10px 0}.result-copy{color:var(--muted);font-size:14px;line-height:1.6;max-width:520px;margin:0 auto 20px}.result-grid{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0 25px}.result-box{background:#f3f7fb;border:1px solid var(--line);border-radius:13px;padding:12px 20px;min-width:115px}.result-box b{display:block;font-size:22px;color:var(--navy)}.result-box span{font-size:11px;color:var(--muted);font-weight:700}.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+footer{text-align:center;color:#8190a2;font-size:11px;margin-top:16px}
+@media(max-width:650px){#app{padding:12px 10px 25px}.categories{grid-template-columns:1fr 1fr}.cat{min-height:75px;padding:11px}.answers{grid-template-columns:1fr}.answer{min-height:59px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:18px}.hero{padding:26px 22px}.content{padding:20px 16px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand"><div class="logo">✦</div><div><h1>DESAFÍO LATINOAMERICANO</h1><small>Historia · Economía · Geografía</small></div></div><div class="pill">QUIZ EDUCATIVO</div></header>
+<main>
+<section class="hero"><div class="eyebrow">Poné a prueba tus conocimientos</div><h2>¿Cuánto sabés de<br>Argentina y Latinoamérica?</h2><p>Respondé, aprendé y sumá puntos. Cada pregunta incluye una explicación para que te lleves un dato nuevo en cada ronda.</p></section>
+<section id="setup" class="content">
+<h3 class="section-title">Elegí una categoría</h3>
+<div class="categories">
+<button class="cat selected" data-cat="Todas"><span class="emoji">🌎</span><b>Todas</b><span>Preguntas mezcladas</span></button>
+<button class="cat" data-cat="Historia"><span class="emoji">📜</span><b>Historia</b><span>Procesos y protagonistas</span></button>
+<button class="cat" data-cat="Economía"><span class="emoji">📈</span><b>Economía</b><span>Producción y comercio</span></button>
+<button class="cat" data-cat="Geografía"><span class="emoji">🗺️</span><b>Geografía</b><span>Países y territorios</span></button>
+</div>
+<div class="startrow"><span class="note">30 preguntas disponibles · 4 opciones por pregunta · sin repeticiones</span><button class="primary" id="begin">EMPEZAR DESAFÍO →</button></div>
+</section>
+<section id="quiz" class="content">
+<div class="stats">
+ <div class="stat"><small>⭐ PUNTAJE</small><strong id="score">0</strong></div>
+ <div class="stat"><small>🔥 RACHA ACTUAL</small><strong id="streak">0</strong></div>
+ <div class="stat"><small>🎯 ACIERTOS</small><strong id="hits">0</strong></div>
+</div>
+<div class="progressline"><span id="counter">Pregunta 1 de 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="progress"></div></div>
+<div class="qmeta"><span class="tag" id="category">HISTORIA</span><span class="qnumber" id="qnum">PREGUNTA 01</span></div>
+<h2 class="question" id="question"></h2>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"><strong id="feedtitle"></strong><p id="explanation"></p></div>
+<div class="nextrow"><button class="primary" id="next" style="display:none">SIGUIENTE PREGUNTA →</button></div>
+</section>
+<section id="result">
+<div class="medal" id="medal">🏅</div><div class="result-kicker">DESAFÍO COMPLETADO</div><h2 class="result-title" id="rank">¡Buen trabajo!</h2><div class="result-score" id="finalscore">0 pts</div><p class="result-copy" id="resultcopy"></p>
+<div class="result-grid"><div class="result-box"><b id="accuracy">0%</b><span>PRECISIÓN</span></div><div class="result-box"><b id="rightcount">0/30</b><span>RESPUESTAS CORRECTAS</span></div><div class="result-box"><b id="beststreak">0</b><span>MEJOR RACHA</span></div></div>
+<div class="result-actions"><button class="primary" id="again">JUGAR OTRA VEZ</button><button class="secondary" id="change">CAMBIAR CATEGORÍA</button></div>
+</section>
+</main><footer>Aprender también puede ser un desafío · Desafío Latinoamericano</footer>
+</div>
+<script>
+(()=>{
+const bank=[
+['Historia','¿En qué año se declaró la independencia de las Provincias Unidas del Río de la Plata?',['1810','1816','1820','1853'],1,'El Congreso de Tucumán declaró la independencia el 9 de julio de 1816. La Revolución de Mayo de 1810 inició el proceso, pero no declaró formalmente la independencia.'],
+['Historia','¿Qué acontecimiento se recuerda en Argentina el 25 de Mayo de 1810?',['La Declaración de la Independencia','La sanción de la Constitución','La Revolución de Mayo','La batalla de Caseros'],2,'La Revolución de Mayo dio lugar a la formación de la Primera Junta y abrió el camino hacia la independencia.'],
+['Historia','¿Quién fue el principal líder militar de la campaña libertadora que cruzó los Andes?',['Manuel Belgrano','José de San Martín','Bernardino Rivadavia','Juan Manuel de Rosas'],1,'José de San Martín organizó el Cruce de los Andes y lideró campañas decisivas para la independencia de Chile y Perú.'],
+['Historia','¿En qué año se sancionó la Constitución Nacional argentina vigente en su origen?',['1816','1826','1853','1880'],2,'La Constitución fue sancionada el 1 de mayo de 1853. Luego recibió reformas, entre ellas la importante reforma de 1994.'],
+['Historia','¿Qué civilización construyó la ciudad de Machu Picchu?',['Maya','Azteca','Inca','Olmeca'],2,'Machu Picchu fue una ciudadela del Imperio inca, ubicada en los Andes del actual Perú.'],
+['Historia','¿Qué proceso histórico comenzó en México en 1910?',['La Guerra de Reforma','La Revolución mexicana','La independencia de México','La Guerra Cristera'],1,'La Revolución mexicana comenzó en 1910 contra el régimen de Porfirio Díaz y produjo profundas transformaciones políticas y sociales.'],
+['Historia','¿Qué país sudamericano fue conocido históricamente como Alto Perú antes de su independencia?',['Paraguay','Bolivia','Ecuador','Uruguay'],1,'El territorio de la actual Bolivia fue conocido como Alto Perú durante el período colonial y adoptó el nombre Bolivia al independizarse en 1825.'],
+['Historia','¿Qué líder encabezó la independencia de Haití, proclamada en 1804?',['Toussaint Louverture','Jean-Jacques Dessalines','Simón Bolívar','José Martí'],1,'Jean-Jacques Dessalines proclamó la independencia de Haití en 1804, luego de la revolución que puso fin al dominio colonial francés.'],
+['Historia','¿Qué conflicto enfrentó a Argentina, Brasil y Uruguay contra Paraguay entre 1864 y 1870?',['Guerra del Pacífico','Guerra de la Triple Alianza','Guerra del Chaco','Guerra Grande'],1,'La Guerra de la Triple Alianza enfrentó a Paraguay con la alianza formada por Argentina, Brasil y Uruguay.'],
+['Historia','¿Qué dirigente es conocido como el Libertador de varios países del norte de Sudamérica?',['Simón Bolívar','Bernardo O’Higgins','José Gervasio Artigas','Francisco Morazán'],0,'Simón Bolívar fue una figura central en los procesos de independencia de Venezuela, Colombia, Ecuador, Perú y Bolivia.'],
+['Economía','¿Qué organismo publica el Índice de Precios al Consumidor (IPC) nacional en Argentina?',['Banco Central','INDEC','AFIP','Ministerio de Turismo'],1,'El INDEC (Instituto Nacional de Estadística y Censos) elabora y publica el IPC, que mide la variación de precios de una canasta de bienes y servicios.'],
+['Economía','¿Cuál es la moneda oficial de Brasil?',['Peso','Sol','Real','Guaraní'],2,'La moneda oficial de Brasil es el real brasileño, cuyo símbolo es R$.'],
+['Economía','¿Qué actividad económica se relaciona directamente con el cultivo de soja, maíz y trigo?',['Minería','Agricultura','Pesca oceánica','Industria naval'],1,'La soja, el maíz y el trigo son cultivos agrícolas centrales para la producción y las exportaciones de varios países de la región.'],
+['Economía','¿Qué significa que un país tenga una balanza comercial positiva?',['Importa más de lo que exporta','Exporta más de lo que importa','No realiza comercio exterior','Tiene inflación cero'],1,'Existe superávit comercial cuando el valor de las exportaciones supera al de las importaciones durante un período.'],
+['Economía','¿Cuál de estos recursos es una fuente importante de exportaciones para Chile?',['Cobre','Café','Cacao','Gas natural licuado exclusivamente'],0,'El cobre es uno de los principales productos de exportación de Chile y tiene un papel central en su economía.'],
+['Economía','¿Qué institución funciona como banco central de Argentina?',['Banco Nación','Banco Central de la República Argentina','Banco Provincia','Banco Interamericano de Desarrollo'],1,'El BCRA es la autoridad monetaria de Argentina. Entre sus funciones están regular la moneda y supervisar el sistema financiero.'],
+['Economía','¿Qué actividad caracteriza históricamente a la región pampeana argentina?',['Ganadería y agricultura','Extracción de sal en salares','Cultivo de bananas tropicales','Pesca de aguas cálidas'],0,'La llanura pampeana reúne condiciones favorables para la agricultura y la ganadería, actividades históricamente importantes para Argentina.'],
+['Economía','¿Qué es el PBI (Producto Bruto Interno)?',['El total de impuestos recaudados','El valor de los bienes y servicios finales producidos en un territorio durante un período','La cantidad de dinero en circulación','El total de exportaciones de un país'],1,'El PBI mide el valor de los bienes y servicios finales producidos dentro de un país durante un período determinado.'],
+['Economía','¿Qué bloque regional fue creado por el Tratado de Asunción de 1991?',['Alianza del Pacífico','MERCOSUR','Comunidad Andina','CELAC'],1,'El Tratado de Asunción, firmado en 1991, estableció el MERCOSUR, inicialmente integrado por Argentina, Brasil, Paraguay y Uruguay.'],
+['Economía','¿Cuál de estos productos tiene gran importancia en las exportaciones de Ecuador?',['Banano','Trigo de invierno','Automóviles de lujo','Carbón mineral'],0,'Ecuador es uno de los principales exportadores mundiales de banano, además de exportar petróleo, camarón y otros productos.'],
+['Geografía','¿Cuál es el río más caudaloso del mundo?',['Nilo','Paraná','Amazonas','Orinoco'],2,'El Amazonas es el río con mayor caudal de agua del mundo y atraviesa varios países de Sudamérica.'],
+['Geografía','¿Qué cordillera recorre el oeste de Sudamérica?',['Alpes','Andes','Himalaya','Montes Urales'],1,'La cordillera de los Andes se extiende por el borde occidental de Sudamérica y atraviesa siete países.'],
+['Geografía','¿Cuál es el país más extenso de América Latina?',['Argentina','México','Brasil','Perú'],2,'Brasil es el país de mayor superficie de América Latina y ocupa gran parte del este y centro de Sudamérica.'],
+['Geografía','¿En qué provincia argentina se encuentra la Quebrada de Humahuaca?',['Mendoza','Jujuy','Río Negro','Misiones'],1,'La Quebrada de Humahuaca se encuentra en la provincia de Jujuy, en el noroeste argentino, y es Patrimonio Mundial de la UNESCO.'],
+['Geografía','¿Qué países comparten la región de la Patagonia?',['Argentina y Chile','Argentina y Uruguay','Chile y Perú','Bolivia y Paraguay'],0,'La Patagonia se extiende por el sur de Argentina y Chile, a ambos lados de la cordillera de los Andes.'],
+['Geografía','¿Cuál es la capital de Uruguay?',['Asunción','Montevideo','La Paz','Quito'],1,'Montevideo es la capital y ciudad más poblada de Uruguay, ubicada sobre la costa del Río de la Plata.'],
+['Geografía','¿Qué gran salar se encuentra en el departamento de Potosí, Bolivia?',['Salar de Atacama','Salar de Uyuni','Salinas Grandes de Jujuy','Salar del Hombre Muerto'],1,'El Salar de Uyuni, en Bolivia, es el mayor salar continuo del mundo y se ubica en el altiplano andino.'],
+['Geografía','¿Qué país latinoamericano tiene costas sobre el mar Caribe y el océano Pacífico?',['Colombia','Paraguay','Bolivia','Uruguay'],0,'Colombia tiene costas tanto en el mar Caribe como en el océano Pacífico.'],
+['Geografía','¿En qué océano desemboca el Río de la Plata?',['Pacífico','Índico','Atlántico','Ártico'],2,'El Río de la Plata se abre al océano Atlántico entre las costas de Argentina y Uruguay.'],
+['Geografía','¿Cuál es la capital de Perú?',['Cusco','Arequipa','Lima','La Paz'],2,'Lima es la capital de Perú y se ubica en la costa central del país, junto al océano Pacífico.']
+].map((q,i)=>({id:i,cat:q[0],question:q[1],opts:q[2],correct:q[3],explain:q[4]}));
+let selected='Todas',deck=[],index=0,score=0,streak=0,best=0,hits=0,answered=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+document.querySelectorAll('.cat').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');selected=btn.dataset.cat;}));
+$('begin').addEventListener('click',begin);
+function begin(){deck=shuffle(bank.filter(q=>selected==='Todas'||q.cat===selected));index=0;score=0;streak=0;best=0;hits=0;answered=false;$('setup').style.display='none';$('result').style.display='none';$('quiz').style.display='block';render();}
+function render(){const q=deck[index];answered=false;$('score').textContent=score.toLocaleString('es-AR');$('streak').textContent=streak;$('hits').textContent=hits;$('counter').textContent=`Pregunta ${index+1} de ${deck.length}`;$('percent').textContent=Math.round(index/deck.length*100)+'%';$('progress').style.width=(index/deck.length*100)+'%';$('category').textContent=q.cat.toUpperCase();$('qnum').textContent='PREGUNTA '+String(index+1).padStart(2,'0');$('question').textContent=q.question;$('feedback').className='feedback';$('feedtitle').textContent='';$('explanation').textContent='';$('next').style.display='none';
+ const options=shuffle(q.opts.map((value,i)=>({value,correct:i===q.correct})));const box=$('answers');box.innerHTML='';options.forEach((o,i)=>{const b=document.createElement('button');b.className='answer';b.innerHTML=`<span class="letter">${'ABCD'[i]}</span><span></span>`;b.querySelector('span:last-child').textContent=o.value;b.addEventListener('click',()=>choose(b,o,options));box.appendChild(b);});}
+function choose(btn,opt,options){if(answered)return;answered=true;const q=deck[index];const buttons=[...$('answers').children];buttons.forEach((b,i)=>{b.disabled=true;if(options[i].correct)b.classList.add('correct');});if(opt.correct){streak++;hits++;best=Math.max(best,streak);const bonus=streak>=3?Math.min((streak-2)*5,25):0;const earned=100+bonus;score+=earned;$('feedtitle').textContent=`¡Correcto! +${earned} puntos${bonus?' (incluye bonus de racha)':''}`;$('feedback').className='feedback good';}else{streak=0;btn.classList.add('wrong');$('feedtitle').textContent='No es correcto. ¡A seguir aprendiendo!';$('feedback').className='feedback bad';}
+ $('explanation').textContent=q.explain;$('score').textContent=score.toLocaleString('es-AR');$('streak').textContent=streak;$('hits').textContent=hits;$('next').style.display='inline-block';$('next').textContent=index===deck.length-1?'VER RESULTADO →':'SIGUIENTE PREGUNTA →';}
+$('next').addEventListener('click',()=>{index++;if(index>=deck.length)finish();else render();});
+function finish(){ $('quiz').style.display='none';$('result').style.display='block';$('progress').style.width='100%';const pct=Math.round(hits/deck.length*100);let medal,rank,copy;if(pct>=90){medal='🏆';rank='¡Leyenda latinoamericana!';copy='Tu dominio de los temas es excelente. Tenés una mirada muy sólida sobre la historia, la economía y la geografía de la región.';}else if(pct>=70){medal='🥇';rank='¡Gran conocedor/a!';copy='Lograste un resultado destacado. Conocés muy bien muchos procesos y características de Argentina y Latinoamérica.';}else if(pct>=50){medal='🥈';rank='¡Buen camino!';copy='Tenés una buena base y ya incorporaste nuevos datos. Repasar algunas respuestas te ayudará a seguir mejorando.';}else{medal='📚';rank='¡Cada pregunta suma!';copy='Este desafío es una oportunidad para aprender. Volvé a jugar y descubrí nuevos datos de nuestra región.';}
+ $('medal').textContent=medal;$('rank').textContent=rank;$('finalscore').textContent=score.toLocaleString('es-AR')+' pts';$('resultcopy').textContent=copy;$('accuracy').textContent=pct+'%';$('rightcount').textContent=hits+'/'+deck.length;$('beststreak').textContent=best;}
+$('again').addEventListener('click',begin);$('change').addEventListener('click',()=>{$('result').style.display='none';$('setup').style.display='block';window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>

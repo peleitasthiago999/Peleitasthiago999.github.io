@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafío 3ro 3ra</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#101936,#263e70);color:white;min-height:100vh;padding:20px}
+.container{max-width:950px;margin:auto}
+header{text-align:center;padding:20px}
+h1{font-size:clamp(30px,6vw,48px);margin:8px}
+.subtitle{color:#cbd5e1}
+.author{font-size:14px;color:#b8c9e8}
+.card{background:#fff;color:#18233c;border-radius:20px;padding:25px;margin:18px 0;box-shadow:0 10px 30px #0004}
+h2{margin-top:0}
+button{border:0;border-radius:12px;padding:15px 20px;font-size:17px;font-weight:bold;cursor:pointer;transition:.2s}
+button:hover{transform:scale(1.02)}
+.menu-btn{width:100%;margin:9px 0;color:white}
+.geo{background:#168b63}
+.hist{background:#bd6032}
+.secondary{background:#e5eaf3;color:#18233c}
+.answer{display:block;width:100%;text-align:left;margin:10px 0;background:#eaf0f8;color:#17233b;border:2px solid transparent}
+.answer.correct{background:#c9f4d7;border-color:#159447}
+.answer.wrong{background:#ffd1d1;border-color:#d32f2f}
+.answer:disabled{cursor:default}
+.info{line-height:1.65;color:#34445e}
+.hidden{display:none}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.timer{font-size:24px;font-weight:bold;color:#c0392b}
+.progress{height:12px;background:#dce3ed;border-radius:20px;overflow:hidden;margin:15px 0}
+.bar{height:100%;width:0;background:#168b63;transition:.2s}
+.question{font-size:23px;line-height:1.4}
+.feedback{font-size:20px;font-weight:bold;min-height:30px;margin:15px 0}
+.result{text-align:center}
+.emblem{font-size:75px;margin:15px}
+.score{font-size:30px;font-weight:bold}
+.small{font-size:14px;color:#64748b}
+footer{text-align:center;color:#bdc9df;padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div style="font-size:45px">📚🏆</div>
+ <h1>DESAFÍO 3RO 3RA</h1>
+ <p class="subtitle">¡Poné a prueba tus conocimientos!</p>
+ <p class="author">Autor: Thiago Lionel Sanchez</p>
+ <p class="author">Preguntas: 3ro 3ra — 3*3</p>
+</header>
+<section id="menu" class="card">
+ <h2>🎮 Elegí una materia</h2>
+ <p class="info">Tenés 15 segundos para responder cada pregunta. Podés jugar Geografía, Historia, Economía o una ronda mixta con preguntas de las tres materias. ¡Intentá conseguir el emblema de futuro maestro!</p>
+ <button class="menu-btn geo" onclick="startQuiz('geo')">🌎 JUGAR GEOGRAFÍA</button>
+ <button class="menu-btn hist" onclick="startQuiz('hist')">📜 JUGAR HISTORIA</button>
+ <button class="menu-btn" style="background:#c58b20" onclick="startQuiz('economy')">💰 JUGAR ECONOMÍA</button>
+ <button class="menu-btn" style="background:#7651bd" onclick="startQuiz('mixed')">🎲 JUGAR PREGUNTAS MIXTAS</button>
+ <hr>
+ <h3>🏅 Sistema de emblemas</h3>
+ <p>🫏 <b>BURROS:</b> de 0 a 5 respuestas correctas.</p>
+ <p>📗 <b>REGULAR:</b> de 6 a 9 respuestas correctas.</p>
+ <p>🎓 <b>ESTUDIANTE NORMAL:</b> de 10 a 12 respuestas correctas.</p>
+ <p>🏆 <b>FUTURO MAESTRO:</b> de 13 a 15 respuestas correctas.</p>
+</section>
+<section id="game" class="card hidden">
+ <div class="topline">
+  <b id="subject">Materia</b>
+  <span id="counter">Pregunta 1/15</span>
+  <span class="timer">⏱️ <span id="time">15</span>s</span>
+ </div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <h2 class="question" id="question"></h2>
+ <div id="answers"></div>
+ <div class="feedback" id="feedback"></div>
+ <button id="next" class="menu-btn geo hidden" onclick="nextQuestion()">SIGUIENTE ➜</button>
+</section>
+<section id="result" class="card hidden result">
+ <h2>¡Terminaste el desafío!</h2>
+ <div class="emblem" id="emblem"></div>
+ <h2 id="rank"></h2>
+ <div class="score" id="score"></div>
+ <p id="message" class="info"></p>
+ <button class="menu-btn geo" onclick="replay()">🔄 VOLVER A JUGAR</button>
+ <button class="menu-btn secondary" onclick="goMenu()">🏠 VOLVER AL MENÚ</button>
+</section>
+<footer>Desafío escolar • 3ro 3ra • ¡Aprender también puede ser divertido!</footer>
+</div>
+<script>
+const quizzes={
+geo:[
+{q:"¿Qué es la globalización?",a:["La conexión e integración entre países","La separación de continentes","Una forma de gobierno"],c:0},
+{q:"¿Qué permite principalmente la globalización?",a:["Evitar el comercio","El intercambio de productos, información y cultura","Eliminar todos los países"],c:1},
+{q:"¿Qué significa MERCOSUR?",a:["Mercado Común del Sur","Mercado Comercial Europeo","Movimiento Social del Sur"],c:0},
+{q:"¿Cuál es uno de los objetivos del MERCOSUR?",a:["Separar a los países","Facilitar el comercio entre sus miembros","Eliminar las fronteras del mundo"],c:1},
+{q:"¿En qué año se creó el MERCOSUR?",a:["1991","2005","1980"],c:0},
+{q:"¿Qué país fue uno de los fundadores del MERCOSUR?",a:["México","Argentina","España"],c:1},
+{q:"¿Cuál de estos países es miembro fundador del MERCOSUR?",a:["Brasil","Francia","Canadá"],c:0},
+{q:"¿Qué es una empresa multinacional?",a:["Una empresa que trabaja en varios países","Una empresa que solo vende en un barrio","Una organización deportiva"],c:0},
+{q:"¿Qué avance ayudó mucho a la globalización?",a:["La desaparición de internet","El desarrollo de las comunicaciones y el transporte","La reducción de los medios de comunicación"],c:1},
+{q:"¿Qué es una exportación?",a:["Comprar productos del exterior","Vender productos a otro país","Fabricar productos para uso personal"],c:1},
+{q:"¿Qué es una importación?",a:["Comprar productos de otros países","Vender productos al exterior","Regalar productos"],c:0},
+{q:"¿Qué moneda comparten todos los países del MERCOSUR?",a:["El dólar","El euro","No tienen una moneda única común"],c:2},
+{q:"¿Qué continente tiene países integrantes del MERCOSUR?",a:["América del Sur","Europa","Oceanía"],c:0},
+{q:"¿Qué puede ser una consecuencia negativa de la globalización?",a:["Mayor intercambio cultural","Desigualdad económica entre regiones","Más comunicación"],c:1},
+{q:"¿Qué significa integración regional?",a:["La cooperación entre países de una región","La separación de los países","La prohibición del comercio"],c:0}
+],
+hist:[
+{q:"¿En qué año ocurrió la Revolución de Mayo?",a:["1810","1816","1853"],c:0},
+{q:"¿En qué ciudad ocurrió la Revolución de Mayo?",a:["Córdoba","Buenos Aires","Mendoza"],c:1},
+{q:"¿Qué se formó el 25 de Mayo de 1810?",a:["El Primer Gobierno Patrio","El Congreso Nacional","La Constitución"],c:0},
+{q:"¿Quién fue presidente de la Primera Junta?",a:["José de San Martín","Cornelio Saavedra","Manuel Belgrano"],c:1},
+{q:"¿Cuándo se declaró la Independencia argentina?",a:["25 de Mayo de 1810","9 de Julio de 1816","20 de Junio de 1820"],c:1},
+{q:"¿En qué ciudad se declaró la Independencia?",a:["Tucumán","Buenos Aires","Salta"],c:0},
+{q:"¿Quién lideró el Cruce de los Andes?",a:["Manuel Belgrano","José de San Martín","Juan Manuel de Rosas"],c:1},
+{q:"¿Cuál era uno de los objetivos del Cruce de los Andes?",a:["Liberar Chile","Conquistar Brasil","Llegar a Europa"],c:0},
+{q:"¿En qué año se produjo el Cruce de los Andes?",a:["1817","1810","1825"],c:0},
+{q:"¿Qué país ayudó a liberar San Martín después de Chile?",a:["Perú","México","Venezuela"],c:0},
+{q:"¿En qué año comenzó la Primera Guerra Mundial?",a:["1914","1939","1945"],c:0},
+{q:"¿En qué año terminó la Primera Guerra Mundial?",a:["1918","1925","1939"],c:0},
+{q:"¿En qué año comenzó la Segunda Guerra Mundial?",a:["1914","1939","1945"],c:1},
+{q:"¿En qué año terminó la Segunda Guerra Mundial?",a:["1945","1939","1950"],c:0},
+{q:"¿Qué organización internacional se creó después de la Segunda Guerra Mundial?",a:["La ONU","El MERCOSUR","La OTAN"],c:0}
+],
+economy:[
+{q:"¿Qué significa la idea de la «mano invisible» de Adam Smith?",a:["Que el Estado controla todos los precios","Que el interés individual puede contribuir a coordinar la economía mediante el mercado","Que no debe existir el comercio"],c:1},
+{q:"¿A qué economista se asocia principalmente la mano invisible?",a:["Karl Marx","John Maynard Keynes","Adam Smith"],c:2},
+{q:"¿Qué propone, en términos generales, el marxismo?",a:["Analizar las clases sociales y criticar el capitalismo","Eliminar toda forma de producción","Defender que el mercado siempre resuelve todo"],c:0},
+{q:"Según el marxismo, ¿qué grupos principales se enfrentan en el capitalismo?",a:["Comerciantes y consumidores","Burguesía y proletariado","Gobernantes y estudiantes"],c:1},
+{q:"¿Qué es el proletariado en el pensamiento marxista?",a:["Quienes poseen grandes empresas","Los trabajadores que venden su fuerza de trabajo","Los dueños de los bancos"],c:1},
+{q:"¿Qué estudia la economía clásica?",a:["La producción, distribución y crecimiento de la riqueza","Solamente el comportamiento del clima","Únicamente las elecciones políticas"],c:0},
+{q:"¿Con qué economista se relaciona la escuela keynesiana?",a:["Karl Marx","John Maynard Keynes","Adam Smith"],c:1},
+{q:"¿Qué sostiene la escuela keynesiana sobre las crisis económicas?",a:["Que el Estado puede intervenir para impulsar la demanda y la actividad","Que el Estado nunca debe actuar","Que los impuestos deben ser siempre cero"],c:0},
+{q:"¿Qué es el PBI (Producto Bruto Interno)?",a:["El dinero que recauda únicamente el Estado","El valor de los bienes y servicios finales producidos dentro de un país en un período","La cantidad de habitantes de un país"],c:1},
+{q:"¿Qué es el gasto público?",a:["Los gastos que realizan el Estado para brindar servicios y cumplir sus funciones","El dinero que gastan solamente las familias","Las compras que realizan otros países"],c:0},
+{q:"¿Cuál de estos es un ejemplo de gasto público?",a:["Una familia compra ropa","El Estado financia hospitales y escuelas públicas","Una empresa vende sus productos"],c:1},
+{q:"¿De dónde obtiene principalmente ingresos el Estado?",a:["De los impuestos y otros recursos públicos","De imprimir dinero sin límites como única fuente","De las ventas de todas las empresas privadas"],c:0},
+{q:"¿Qué es la inflación?",a:["Una caída general y sostenida de los precios","Un aumento general y sostenido de los precios","El crecimiento de la población"],c:1},
+{q:"¿Qué representa la oferta en un mercado?",a:["La cantidad de bienes o servicios que los vendedores están dispuestos a vender","La cantidad que los compradores quieren adquirir","El total de impuestos de un país"],c:0},
+{q:"¿Qué representa la demanda?",a:["La cantidad de productos almacenados por el Estado","La cantidad de bienes o servicios que los consumidores desean y pueden comprar","El dinero que exporta un país"],c:1}
+]
+};
+let currentType="",currentQuestions=[],index=0,score=0,timer=null,timeLeft=15,answered=false,audioContext=null;
+function sound(type){
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+  const sounds={correct:[523,659,784],wrong:[220,165],timeout:[440,330,220]};
+  sounds[type].forEach((freq,i)=>{
+   const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+   osc.connect(gain);gain.connect(audioContext.destination);
+   osc.type=type==="correct"?"sine":"triangle";osc.frequency.value=freq;
+   const start=audioContext.currentTime+i*.13;
+   gain.gain.setValueAtTime(.0001,start);
+   gain.gain.exponentialRampToValueAtTime(.2,start+.02);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+.19);
+   osc.start(start);osc.stop(start+.2);
+  });
+ }catch(e){}
+}
+function startQuiz(type){
+ currentType=type;index=0;score=0;
+ if(type==="mixed"){
+  const shuffle=list=>[...list].sort(()=>Math.random()-.5);
+  currentQuestions=[
+   ...shuffle(quizzes.geo).slice(0,5),
+   ...shuffle(quizzes.hist).slice(0,5),
+   ...shuffle(quizzes.economy).slice(0,5)
+  ];
+  currentQuestions=shuffle(currentQuestions);
+ }else{
+  currentQuestions=quizzes[type];
+ }
+ document.getElementById("menu").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ document.getElementById("subject").textContent=
+  type==="geo"?"🌎 GEOGRAFÍA":type==="hist"?"📜 HISTORIA":type==="economy"?"💰 ECONOMÍA":"🎲 PREGUNTAS MIXTAS";
+ showQuestion();
+}
+function showQuestion(){
+ clearInterval(timer);answered=false;timeLeft=15;
+ const item=currentQuestions[index];
+ document.getElementById("counter").textContent=`Pregunta ${index+1}/15`;
+ document.getElementById("time").textContent=timeLeft;
+ document.getElementById("bar").style.width=(index/15*100)+"%";
+ document.getElementById("question").textContent=item.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hidden");
+ const area=document.getElementById("answers");area.innerHTML="";
+ item.a.forEach((answer,i)=>{
+  const btn=document.createElement("button");
+  btn.className="answer";btn.textContent=["A) ","B) ","C) "][i]+answer;
+  btn.onclick=()=>choose(i,btn);area.appendChild(btn);
+ });
+ timer=setInterval(()=>{
+  timeLeft--;document.getElementById("time").textContent=timeLeft;
+  if(timeLeft<=0)timeoutQuestion();
+ },1000);
+}
+function choose(choice,btn){
+ if(answered)return;answered=true;clearInterval(timer);
+ const item=currentQuestions[index],buttons=document.querySelectorAll(".answer");
+ buttons.forEach(b=>b.disabled=true);
+ if(choice===item.c){
+  score++;btn.classList.add("correct");
+  document.getElementById("feedback").textContent="✅ ¡CORRECTO! ¡Muy bien!";
+  document.getElementById("feedback").style.color="#168b63";sound("correct");
+ }else{
+  btn.classList.add("wrong");buttons[item.c].classList.add("correct");
+  document.getElementById("feedback").textContent="❌ ¡INCORRECTO! Seguí intentando.";
+  document.getElementById("feedback").style.color="#c0392b";sound("wrong");
+ }
+ showNext();
+}
+function timeoutQuestion(){
+ if(answered)return;answered=true;clearInterval(timer);
+ const item=currentQuestions[index],buttons=document.querySelectorAll(".answer");
+ buttons.forEach(b=>b.disabled=true);buttons[item.c].classList.add("correct");
+ document.getElementById("feedback").textContent="⏰ ¡SE ACABÓ EL TIEMPO!";
+ document.getElementById("feedback").style.color="#c0392b";sound("timeout");showNext();
+}
+function showNext(){
+ const next=document.getElementById("next");
+ next.textContent=index===14?"VER RESULTADO 🏆":"SIGUIENTE ➜";
+ next.classList.remove("hidden");
+}
+function nextQuestion(){index++;if(index>=15){finish();return;}showQuestion();}
+function finish(){
+ clearInterval(timer);document.getElementById("game").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ let emblem,rank,message;
+ if(score<=5){emblem="🫏";rank="¡BURROS!";message="¡A estudiar un poquito más! La próxima podés mejorar.";}
+ else if(score<=9){emblem="📗";rank="REGULAR";message="¡Vas por buen camino! Seguí practicando.";}
+ else if(score<=12){emblem="🎓";rank="ESTUDIANTE NORMAL";message="¡Muy buen trabajo! Sabés bastante.";}
+ else{emblem="🏆";rank="¡FUTURO MAESTRO!";message="¡Excelente! ¡Demostraste un gran conocimiento!";}
+ document.getElementById("emblem").textContent=emblem;
+ document.getElementById("rank").textContent=rank;
+ document.getElementById("score").textContent=score+" / 15 respuestas correctas";
+ document.getElementById("message").textContent=message;
+}
+function replay(){startQuiz(currentType);}
+function goMenu(){
+ clearInterval(timer);document.getElementById("result").classList.add("hidden");
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("menu").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
